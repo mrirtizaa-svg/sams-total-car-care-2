@@ -1,0 +1,2 @@
+PASS / : official loader and Bunny stylesheet allowed; unapproved origins blocked. External requests intercepted, not completed.
+PASS /demo/owner : official loader and Bunny stylesheet blocked; unapproved origins blocked. External requests intercepted, not completed.

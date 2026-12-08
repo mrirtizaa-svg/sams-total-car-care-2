@@ -1,0 +1,57 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 375,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 390,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 430,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 768,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 1024,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 1280,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 1440,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    },
+    {
+      "width": 1920,
+      "fallback": "pass",
+      "host_frame_width_and_height": "pass"
+    }
+  ],
+  "client_handoffs": [
+    "pricing",
+    "calculator",
+    "Krown service CTA"
+  ],
+  "errors": [],
+  "provider_status": "unreachable; synthetic script failure event and about:blank iframe for parent layout only",
+  "appointments_submitted": 0
+}

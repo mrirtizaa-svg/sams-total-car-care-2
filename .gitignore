@@ -1,0 +1,10 @@
+.env
+.local/
+config/*.embed.html
+!config/*.example.html
+
+# Additional local secrets and tooling
+.env.*
+!.env.example
+node_modules/
+.netlify/

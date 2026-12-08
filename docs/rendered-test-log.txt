@@ -1,0 +1,22 @@
+PASS all 23 routes at 320
+PASS all 23 routes at 375
+PASS all 23 routes at 390
+PASS all 23 routes at 430
+PASS all 23 routes at 768
+PASS all 23 routes at 1024
+PASS all 23 routes at 1280
+PASS all 23 routes at 1440
+PASS all 23 routes at 1920
+PASS assistant modes and coordinated booking bar at 1440
+PASS assistant modes and coordinated booking bar at 768
+PASS assistant modes and coordinated booking bar at 390
+PASS pricing matrix, filters, selected comparison column and booking link
+PASS automatic booking, self-service reschedule and cancellation
+PASS mobile calculator context and three-stage checkout
+PASS chat automatic appointment without owner approval
+PASS owner automatic record and lifecycle
+PASS fleet, gift and disconnected voice regression
+PASS mobile pricing compare
+PASS footer and page previews at 1440
+PASS footer and page previews at 390
+PASS 207 layout checks and browser scenarios; zero JS errors

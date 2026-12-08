@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "iframe_height": 1200,
+      "host_layout": "pass"
+    },
+    {
+      "width": 375,
+      "iframe_height": 1200,
+      "host_layout": "pass"
+    },
+    {
+      "width": 390,
+      "iframe_height": 1200,
+      "host_layout": "pass"
+    },
+    {
+      "width": 430,
+      "iframe_height": 1200,
+      "host_layout": "pass"
+    },
+    {
+      "width": 768,
+      "iframe_height": 1000,
+      "host_layout": "pass"
+    },
+    {
+      "width": 1024,
+      "iframe_height": 850,
+      "host_layout": "pass"
+    },
+    {
+      "width": 1280,
+      "iframe_height": 850,
+      "host_layout": "pass"
+    },
+    {
+      "width": 1440,
+      "iframe_height": 850,
+      "host_layout": "pass"
+    },
+    {
+      "width": 1920,
+      "iframe_height": 850,
+      "host_layout": "pass"
+    }
+  ],
+  "client_handoffs": [
+    "pricing",
+    "calculator",
+    "Krown service CTA",
+    "generic Book now"
+  ],
+  "errors": [],
+  "provider_status": "Google public page identified via web lookup; runtime DNS blocked; about:blank iframe for parent layout only",
+  "external_appointments_submitted": 0
+}

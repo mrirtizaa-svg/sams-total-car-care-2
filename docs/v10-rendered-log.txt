@@ -1,0 +1,11 @@
+PASS 320 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 375 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 390 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 430 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 768 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 1024 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 1280 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 1440 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS 1920 px: provider script failure visible, no horizontal overflow (including open diagnostics), internal booking and keyboard tab access
+PASS Chat tab retains local assistant and links to voice-only view
+PASS voice booking link returns existing Google booking and text launcher

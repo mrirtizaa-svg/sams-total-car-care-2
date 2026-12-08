@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 375,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 390,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 430,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 768,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 1024,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 1280,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 1440,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    },
+    {
+      "width": 1920,
+      "host_layout": "pass",
+      "external_loader_attempts": 1,
+      "provider_failure_visible": true,
+      "diagnostics_panel_visible": true
+    }
+  ],
+  "route_checks": [
+    "chat-to-voice",
+    "voice-to-google-booking"
+  ],
+  "errors": [],
+  "scope": "offline host layout including microphone diagnostics; all external requests intentionally blocked; no provider interface, live audio or booking tested",
+  "voice_calls_started": 0,
+  "external_appointments_submitted": 0
+}

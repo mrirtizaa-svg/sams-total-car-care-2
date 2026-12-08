@@ -1,0 +1,12 @@
+PASS 320 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 375 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 390 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 430 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 768 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 1024 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 1280 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 1440 px: fallback, no overflow, frame width and unconstrained resizing
+PASS 1920 px: fallback, no overflow, frame width and unconstrained resizing
+PASS pricing to native calendar
+PASS calculator to native calendar
+PASS service CTA to native calendar

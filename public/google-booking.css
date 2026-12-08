@@ -1,0 +1,28 @@
+/* Booking-only styling. Google owns the cross-origin calendar contents. */
+.google-booking-page {background:#fff}
+.google-booking-intro {text-align:center;padding-top:clamp(28px,4vw,58px);padding-bottom:24px}
+.google-booking-intro .checkout-icon {margin-inline:auto}
+.google-booking-intro h1 {font-size:clamp(36px,5vw,62px);letter-spacing:-.055em;line-height:1.06;margin:10px 0 8px}
+.google-booking-intro .lede {margin:0 auto;color:#6e6e73}
+.google-booking-layout {width:calc(100% - 48px);max-width:1200px;min-width:0;margin:0 auto 48px}
+.google-booking-notice {display:flex;align-items:flex-start;gap:10px;padding:13px 16px;margin:0 0 16px;background:#faf7f1;border:1px solid #e9dfcc;border-radius:15px;color:#514326;font-size:13px;line-height:1.55}
+.google-booking-notice .icon {flex:0 0 18px;color:#927649;margin-top:2px}
+.google-booking-context {margin:0 0 12px;padding:0 4px;font-size:13px;color:#6e6e73;line-height:1.5}
+.google-booking-shell {min-width:0;max-width:100%;padding:clamp(10px,1.7vw,22px);background:#fff;border:1px solid #e8e8ed;border-radius:28px;box-shadow:0 12px 44px #1d1d1f0a,inset 0 1px 0 #fff;overflow:visible}
+.google-booking-frame {display:block;width:100%;max-width:100%;min-width:0;height:850px;border:0;background:#fff;vertical-align:top}
+.google-booking-help {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 22px;padding:16px 4px 0;color:#6e6e73;font-size:13px;line-height:1.55}
+.google-booking-help p {margin:0;max-width:650px}
+/* Preserve the assistant window but keep its minimized launcher clear of the calendar controls. */
+.google-booking-page .assistant-dock[data-assistant-mode=minimized] {position:static;display:flex;justify-content:flex-end;margin:12px auto 24px;max-width:1200px;width:calc(100% - 48px)}
+.google-booking-page .assistant-dock[data-assistant-mode=minimized] .assistant-launcher {position:static;display:inline-flex}
+@media(max-width:900px) { .google-booking-frame {height:1000px} }
+@media(max-width:600px) {
+ .google-booking-intro {padding:28px 14px 18px}
+ .google-booking-intro .lede {font-size:15px}
+ .google-booking-layout {width:calc(100% - 20px);margin-bottom:28px}
+ .google-booking-notice {padding:11px 12px;border-radius:13px;font-size:12px}
+ .google-booking-shell {padding:0;border-radius:20px;box-shadow:0 5px 24px #1d1d1f0a}
+ .google-booking-frame {height:1200px;border-radius:19px}
+ .google-booking-page .assistant-dock[data-assistant-mode=minimized] {width:calc(100% - 24px)}
+ .google-booking-help {font-size:12px;gap:6px}
+}

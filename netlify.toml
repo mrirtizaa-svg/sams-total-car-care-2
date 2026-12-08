@@ -1,0 +1,14 @@
+# Internal review only. The normal Netlify deployment contains no application.
+[build]
+  publish = "review-placeholder"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[dev]
+  command = "npm start"
+  targetPort = 3000
+  port = 8888
+  framework = "#custom"
+  publish = "public"
+  autoLaunch = false

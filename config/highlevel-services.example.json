@@ -1,0 +1,7 @@
+{
+  "krown": {
+    "Car": {"ownerApproved": false, "instantBooking": false, "providerServiceId": null, "approvedPrice": null, "durationMinutes": null, "url": null},
+    "SUV": {"ownerApproved": false, "instantBooking": false, "providerServiceId": null, "approvedPrice": null, "durationMinutes": null, "url": null},
+    "Pickup": {"ownerApproved": false, "instantBooking": false, "providerServiceId": null, "approvedPrice": null, "durationMinutes": null, "url": null}
+  }
+}

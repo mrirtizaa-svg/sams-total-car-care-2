@@ -1,0 +1,72 @@
+{
+  "host_checks": [
+    {
+      "width": 320,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 375,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 390,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 430,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 768,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 1024,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 1280,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 1440,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    },
+    {
+      "width": 1920,
+      "home": "pass",
+      "chat": "pass",
+      "external_request_blocked": true
+    }
+  ],
+  "public_api_fixture_widths": [
+    390,
+    1440
+  ],
+  "voice_booking_widths": [
+    390,
+    768,
+    1440
+  ],
+  "page_errors": [],
+  "real_provider_messages": 0,
+  "real_calls": 0,
+  "real_bookings": 0,
+  "scope": "offline host layout and public method contract only; actual native widget, chat and provider routing unverified"
+}

@@ -1,0 +1,14 @@
+PASS 320 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 375 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 390 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 430 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 768 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 1024 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 1280 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 1440 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 1920 px: one visible entry, no automatic initialization, exact single loader, honest failure, no overflow
+PASS 390 px: public API fixture waits for ready, checks isActive, opens/closes, no duplicate loader, context visible
+PASS 1440 px: public API fixture waits for ready, checks isActive, opens/closes, no duplicate loader, context visible
+PASS 390 px: Voice and Google booking host layout, isolated widgets, no real transactions
+PASS 768 px: Voice and Google booking host layout, isolated widgets, no real transactions
+PASS 1440 px: Voice and Google booking host layout, isolated widgets, no real transactions

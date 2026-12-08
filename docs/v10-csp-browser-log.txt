@@ -1,0 +1,3 @@
+PASS /sam-ai?mode=voice : approved stylesheet/font origins permitted ; unapproved origin blocked; external fetches aborted
+PASS / : approved stylesheet/font origins blocked ; unapproved origin blocked; external fetches aborted
+CSP fixture tests only policy enforcement, not live font download, provider stylesheet implementation or call connectivity.

@@ -1,0 +1,237 @@
+
+> sams-voice-fix-review@10.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: Google is default; centralized URL can be replaced at runtime; reject other origins and non-inline URLs
+ok 1 - Google is default; centralized URL can be replaced at runtime; reject other origins and non-inline URLs
+  ---
+  duration_ms: 94.542507
+  type: 'test'
+  ...
+# Subtest: Default and Krown routes render one inline Google iframe without popup, script, redirect, or simulated success
+ok 2 - Default and Krown routes render one inline Google iframe without popup, script, redirect, or simulated success
+  ---
+  duration_ms: 68.605069
+  type: 'test'
+  ...
+# Subtest: Existing quote-only routing and unsupported vehicle/extra safeguards remain intact
+ok 3 - Existing quote-only routing and unsupported vehicle/extra safeguards remain intact
+  ---
+  duration_ms: 36.500053
+  type: 'test'
+  ...
+# Subtest: All 23 routes respond, iframe permission scoped to booking, former provider booking assets removed
+ok 4 - All 23 routes respond, iframe permission scoped to booking, former provider booking assets removed
+  ---
+  duration_ms: 95.106097
+  type: 'test'
+  ...
+# Subtest: No local appointment creation, simulated confirmation or live integration writes in Google mode; SAM AI quote preserved
+ok 5 - No local appointment creation, simulated confirmation or live integration writes in Google mode; SAM AI quote preserved
+  ---
+  duration_ms: 37.514526
+  type: 'test'
+  ...
+# Subtest: Existing local synthetic quotation storage stays separate from Google appointments
+ok 6 - Existing local synthetic quotation storage stays separate from Google appointments
+  ---
+  duration_ms: 7.319912
+  type: 'test'
+  ...
+# Subtest: All 23 direct routes return 200, unique titles and one h1; no indexing
+ok 7 - All 23 direct routes return 200, unique titles and one h1; no indexing
+  ---
+  duration_ms: 360.180722
+  type: 'test'
+  ...
+# Subtest: Invalid route and old AI routes
+ok 8 - Invalid route and old AI routes
+  ---
+  duration_ms: 2.971673
+  type: 'test'
+  ...
+# Subtest: Local enquiry submission rejects non-synthetic data, missing consent, unknown services, cross-origin
+ok 9 - Local enquiry submission rejects non-synthetic data, missing consent, unknown services, cross-origin
+  ---
+  duration_ms: 15.521581
+  type: 'test'
+  ...
+# Subtest: Eligible booking auto-confirms; owner access and separate marketing approval remain gated
+ok 10 - Eligible booking auto-confirms; owner access and separate marketing approval remain gated
+  ---
+  duration_ms: 31.252632
+  type: 'test'
+  ...
+# Calculator combinations checked: 3456
+# Subtest: Knowledge base refuses unsupported services and prices; no AI API
+ok 11 - Knowledge base refuses unsupported services and prices; no AI API
+  ---
+  duration_ms: 10.264815
+  type: 'test'
+  ...
+# Subtest: Connected mode fails closed; demo adapter cannot make calls
+ok 12 - Connected mode fails closed; demo adapter cannot make calls
+  ---
+  duration_ms: 7.66503
+  type: 'test'
+  ...
+# Subtest: Connected adapter mocked only: documented contact + opportunity; no telephony/calendar/messaging
+ok 13 - Connected adapter mocked only: documented contact + opportunity; no telephony/calendar/messaging
+  ---
+  duration_ms: 1.388763
+  type: 'test'
+  ...
+# Subtest: Every calculator combination, price consistency and conversation context
+ok 14 - Every calculator combination, price consistency and conversation context
+  ---
+  duration_ms: 6.399798
+  type: 'test'
+  ...
+# Subtest: V3 context cards and calculator handoff
+ok 15 - V3 context cards and calculator handoff
+  ---
+  duration_ms: 0.960424
+  type: 'test'
+  ...
+# Subtest: Native Services direct-link readiness is gated and never calls a provider in demo
+ok 16 - Native Services direct-link readiness is gated and never calls a provider in demo
+  ---
+  duration_ms: 0.311989
+  type: 'test'
+  ...
+# Subtest: Conversational greeting, contextual quote, date/time, contact, explicit confirmation and idempotent local record
+ok 17 - Conversational greeting, contextual quote, date/time, contact, explicit confirmation and idempotent local record
+  ---
+  duration_ms: 237.36341
+  type: 'test'
+  ...
+# Subtest: Automatic confirmation and day-before reminder; ready and neutral review retain approval gating
+ok 18 - Automatic confirmation and day-before reminder; ready and neutral review retain approval gating
+  ---
+  duration_ms: 90.92184
+  type: 'test'
+  ...
+# Subtest: Seeded annual reminder and rebooking, idempotent records, only explicit opt-in
+ok 19 - Seeded annual reminder and rebooking, idempotent records, only explicit opt-in
+  ---
+  duration_ms: 13.825916
+  type: 'test'
+  ...
+# Subtest: Fleet attachment and gift enquiries store only synthetic local records
+ok 20 - Fleet attachment and gift enquiries store only synthetic local records
+  ---
+  duration_ms: 33.025911
+  type: 'test'
+  ...
+# Subtest: Customer rescheduling and cancellation reserve and release sample capacity; tokens required
+ok 21 - Customer rescheduling and cancellation reserve and release sample capacity; tokens required
+  ---
+  duration_ms: 88.649308
+  type: 'test'
+  ...
+# Subtest: Concurrent and overlapping booking attempts cannot exceed the shared demo capacity
+ok 22 - Concurrent and overlapping booking attempts cannot exceed the shared demo capacity
+  ---
+  duration_ms: 19.900711
+  type: 'test'
+  ...
+# Subtest: Demo rejects live writes, invalid dates, missing consent and unsupported prices
+ok 23 - Demo rejects live writes, invalid dates, missing consent and unsupported prices
+  ---
+  duration_ms: 4.450505
+  type: 'test'
+  ...
+# Subtest: Service finder and human assistance are grounded in the current catalogue
+ok 24 - Service finder and human assistance are grounded in the current catalogue
+  ---
+  duration_ms: 5.237007
+  type: 'test'
+  ...
+# Subtest: Voice is explicitly page scoped; one exact official loader, no fake controls
+ok 25 - Voice is explicitly page scoped; one exact official loader, no fake controls
+  ---
+  duration_ms: 109.36078
+  type: 'test'
+  ...
+# Subtest: All 23 normal routes, other query parameters and Chat view keep original script and mic restrictions
+ok 26 - All 23 normal routes, other query parameters and Chat view keep original script and mic restrictions
+  ---
+  duration_ms: 65.615723
+  type: 'test'
+  ...
+# Subtest: Only active Voice view permits microphone and provider resources, retains other controls
+ok 27 - Only active Voice view permits microphone and provider resources, retains other controls
+  ---
+  duration_ms: 2.563873
+  type: 'test'
+  ...
+# Subtest: Font fix is narrowly scoped: existing non-font CSP and response protections remain unchanged
+ok 28 - Font fix is narrowly scoped: existing non-font CSP and response protections remain unchanged
+  ---
+  duration_ms: 4.453274
+  type: 'test'
+  ...
+# Subtest: Google booking remains official inline iframe, local appointment writes remain blocked
+ok 29 - Google booking remains official inline iframe, local appointment writes remain blocked
+  ---
+  duration_ms: 7.458447
+  type: 'test'
+  ...
+# Subtest: Host failure and timeout are honest; documented widget-loaded event is not call success
+ok 30 - Host failure and timeout are honest; documented widget-loaded event is not call success
+  ---
+  duration_ms: 2.868051
+  type: 'test'
+  ...
+# Subtest: Passive permission guidance covers blocked, prompt, granted and insecure contexts without recording
+ok 31 - Passive permission guidance covers blocked, prompt, granted and insecure contexts without recording
+  ---
+  duration_ms: 2.958674
+  type: 'test'
+  ...
+# Subtest: Missing microphone, unplug/replug and focus refresh are passive and recover without stale device references
+ok 32 - Missing microphone, unplug/replug and focus refresh are passive and recover without stale device references
+  ---
+  duration_ms: 1.995937
+  type: 'test'
+  ...
+# Subtest: Opt-in microphone diagnostic requests only default input, releases tracks, never marks widget or call connected
+ok 33 - Opt-in microphone diagnostic requests only default input, releases tracks, never marks widget or call connected
+  ---
+  duration_ms: 3.469516
+  type: 'test'
+  ...
+# Subtest: Opt-in diagnostic distinguishes missing, stale, denied, busy and interrupted inputs
+ok 34 - Opt-in diagnostic distinguishes missing, stale, denied, busy and interrupted inputs
+  ---
+  duration_ms: 4.032525
+  type: 'test'
+  ...
+# Subtest: Policy, missing API, unavailable WebRTC and unsupported permission/enumeration are diagnosed without a call
+ok 35 - Policy, missing API, unavailable WebRTC and unsupported permission/enumeration are diagnosed without a call
+  ---
+  duration_ms: 1.832507
+  type: 'test'
+  ...
+# Subtest: Permission changes disable/re-enable the diagnostic; duplicate host initialization never adds capture or reloads provider
+ok 36 - Permission changes disable/re-enable the diagnostic; duplicate host initialization never adds capture or reloads provider
+  ---
+  duration_ms: 0.764675
+  type: 'test'
+  ...
+# Subtest: A device change during a diagnostic prevents a stale success; rapid repeat clicks do not open two streams
+ok 37 - A device change during a diagnostic prevents a stale success; rapid repeat clicks do not open two streams
+  ---
+  duration_ms: 1.49549
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 783.333172

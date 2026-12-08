@@ -1,0 +1,37 @@
+/* V9: only the dedicated SAM AI page uses these refinements. */
+.ai-mode a{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:550;border:1px solid transparent;background:transparent;min-width:105px;padding:9px 20px;border-radius:100px;color:#6e6e73;text-decoration:none;transition:background .2s,color .2s,box-shadow .2s}
+.ai-mode a[aria-selected=true]{background:#fff;border-color:#e7e7eb;color:#1d1d1f;box-shadow:0 2px 7px #00000009}
+.ai-mode a:focus-visible{outline:2px solid #927649;outline-offset:2px}
+.voice-panel#voice.native-voice-panel{max-width:100%;padding:clamp(20px,4vw,42px);overflow:visible;background:linear-gradient(165deg,#fff 40%,#f5f5f7);border:1px solid #e5e5e9;box-shadow:0 16px 48px #1d1d1f0a;min-height:0;text-align:center}
+.native-voice-panel .voice-header{padding-bottom:14px;border-bottom:1px solid #e8e8ed}
+.voice-provider-label{font-size:12px;line-height:1.3;text-align:right;color:#626267}
+.voice-introduction{padding:28px 0 14px}
+.voice-brand-mark{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:18px;border:1px solid #fff;background:linear-gradient(145deg,#fff,#e8e8ed);box-shadow:0 5px 20px #1d1d1f10,inset 0 0 0 1px #c5a46d22;color:#927649;margin-bottom:14px}
+.voice-brand-mark .icon{width:27px;height:27px}
+.voice-panel#voice .voice-introduction h2{font-size:clamp(27px,4vw,38px);margin:0 0 8px;letter-spacing:-.045em}
+.voice-panel#voice .voice-introduction p{margin:0 auto;color:#6e6e73;max-width:540px}
+.native-voice-status{max-width:660px;margin:8px auto 10px;padding:12px 15px;border:1px solid #e7e7eb;border-radius:15px;background:#ffffffc9}
+.voice-panel#voice .native-voice-status p{max-width:none;margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.voice-panel#voice .native-voice-status p+p{margin-top:5px;font-size:12px;color:#626267}
+#voice-widget-status[data-state=error],#voice-widget-status[data-state=unverified]{color:#805529}
+.native-voice-mount{max-width:100%;min-width:0;margin:16px auto;display:block;position:relative}
+.native-voice-mount:has(iframe){min-height:0}
+.voice-panel#voice .voice-consent{max-width:660px;margin:12px auto;font-size:12px;line-height:1.55;color:#626267}
+.voice-troubleshooting{max-width:660px;text-align:left;margin:18px auto;border-top:1px solid #e3e3e7;padding-top:12px}
+.voice-troubleshooting summary{cursor:pointer;font-size:13px;font-weight:550;min-height:32px;padding:5px 0}
+.voice-panel#voice .voice-troubleshooting p{max-width:none;margin:8px 0;font-size:13px;line-height:1.55;color:#626267}
+.voice-booking{display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:left;max-width:660px;margin:24px auto 0;padding:18px 20px;border-radius:20px;border:1px solid #e6e6ea;background:#ffffffc9;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.voice-booking strong{font-size:16px;letter-spacing:-.02em}
+.voice-panel#voice .voice-booking p{margin:3px 0 0;font-size:13px;color:#626267;max-width:none}
+.voice-booking .button{flex-shrink:0;min-height:46px;white-space:normal}
+@media(max-width:600px){.voice-panel#voice.native-voice-panel{padding:18px 14px;border-radius:24px}.voice-introduction{padding-top:20px}.voice-provider-label{font-size:11px}.voice-booking{align-items:stretch;flex-direction:column;padding:15px}.voice-booking .button{justify-content:center}.native-voice-status{padding:10px}}
+@media(prefers-reduced-motion:reduce){.ai-mode a{transition:none}}
+.voice-panel#voice .voice-known-issue{max-width:660px;font-size:12px;color:#805529;margin:16px auto 0;line-height:1.45}
+/* V10: compact, optional diagnostics; no changes to the native widget UI. */
+.voice-diagnostics{margin:10px 0 14px;padding:14px;border:1px solid #e5e5e9;border-radius:16px;background:#ffffffa8}
+.voice-diagnostic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0}
+.voice-diagnostic-actions .button{font-size:13px;min-height:44px;padding:10px 16px;white-space:normal}
+.voice-diagnostic-actions .button:disabled{opacity:.55;cursor:not-allowed}
+#voice-mic-test[data-state=error],#voice-mic-test[data-state=recheck],#voice-mic-status[data-state=missing],#voice-mic-status[data-state=blocked]{color:#805529}
+#voice-mic-test[data-state=passed]{color:#35624c}
+.voice-diagnostics #voice-mic-test{overflow-wrap:anywhere}
