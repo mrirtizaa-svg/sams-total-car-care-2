@@ -1,9 +1,11 @@
 import {TEXT_WIDGET_ID,TEXT_LOADER,TEXT_RESOURCES} from './text-embed.mjs';
 import {voiceScript,VOICE_AGENT_NAME} from './voice-embed.mjs';
-import fs from 'node:fs';import {fileURLToPath} from 'node:url';import {business as b,services as s,generalFAQ} from './business.mjs';import {catalogue,types,typeLabels,byId,money,bookingPolicy,bookingLink} from '../public/catalog.mjs';import {embed} from './integration.mjs';import {resolveBooking} from './booking-embed.mjs';
+import fs from 'node:fs';import path from 'node:path';import manifest from '../config/photos.json' with { type: 'json' };import {business as b,services as s,generalFAQ} from './business.mjs';import {catalogue,types,typeLabels,byId,money,bookingPolicy,bookingLink} from '../public/catalog.mjs';import {embed} from './integration.mjs';import {resolveBooking} from './booking-embed.mjs';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const manifest=JSON.parse(fs.readFileSync(new URL('../config/photos.json',import.meta.url),'utf8'));const photoDir=new URL('../public/photos/',import.meta.url);
-const exists=id=>/^[a-z0-9-]+$/.test(id)&&fs.existsSync(new URL(id+'.webp',photoDir));
+// Import the manifest as a bundled dependency, not a runtime file relative to the function bundle.
+const hosted=process.env.SAM_NETLIFY_REVIEW==='true';
+const photoDirs=hosted?[path.join(process.env.LAMBDA_TASK_ROOT||process.cwd(),'public','photos'),path.join(process.cwd(),'public','photos')]:[new URL('../public/photos/',import.meta.url)];
+const exists=id=>/^[a-z0-9-]+$/.test(id)&&photoDirs.some(dir=>fs.existsSync(typeof dir==='string'?path.join(dir,id+'.webp'):new URL(id+'.webp',dir)));
 const approved=id=>manifest.some(x=>x.id===id&&x.permission==='approved')&&exists(id);
 const photo=(id,alt,cls='')=>approved(id)?`<img class="${cls}" src="/photos/${id}.webp" alt="${esc(alt)}" loading="lazy" decoding="async">`:'';
 const refPhoto=(cls='')=>`<img class="${cls}" src="/photos/reference-detailing.webp" alt="Reference photograph of a technician polishing a black vehicle" decoding="async">`;

@@ -11,7 +11,7 @@ if(process.env.NETLIFY_PREVIEW_SERVER==='true'){
  if((process.env.BOOKING_PROVIDER||'google')!=='google')throw Error('Hosted review requires BOOKING_PROVIDER=google.');
 }
 
-const root=path.dirname(fileURLToPath(import.meta.url)),c={...configuration(),bookingProvider:bookingPreviewMode(),voicePreviewEnabled:voicePreviewEnabled(),textPreviewEnabled:textPreviewEnabled()},integration=createIntegration(c),assistant=createAssistantProvider({mode:c.mode}),local=process.env.DEMO_STORE_DIR?path.resolve(process.env.DEMO_STORE_DIR):path.join(root,'.local',c.bookingProvider==='google'?'google-preview':'legacy-demo'),file=path.join(local,'enquiries.json');fs.mkdirSync(local,{recursive:true,mode:0o700});const sessions=new Map(),attempts=new Map();
+const root=process.env.SAM_NETLIFY_REVIEW==='true'?(process.env.LAMBDA_TASK_ROOT||process.cwd()):path.dirname(fileURLToPath(import.meta.url)),c={...configuration(),bookingProvider:bookingPreviewMode(),voicePreviewEnabled:voicePreviewEnabled(),textPreviewEnabled:textPreviewEnabled()},integration=createIntegration(c),assistant=createAssistantProvider({mode:c.mode}),local=process.env.DEMO_STORE_DIR?path.resolve(process.env.DEMO_STORE_DIR):path.join(root,'.local',c.bookingProvider==='google'?'google-preview':'legacy-demo'),file=path.join(local,'enquiries.json');fs.mkdirSync(local,{recursive:true,mode:0o700});const sessions=new Map(),attempts=new Map();
 const hostedReview=process.env.SAM_NETLIFY_REVIEW==='true';
 function signOwner(value){return createHmac('sha256',c.ownerPassword).update('sam-owner-v1:'+value).digest('hex');}
 function ownerSession(){const payload=Date.now().toString(16).padStart(12,'0')+randomBytes(32).toString('hex');return payload+signOwner(payload);}

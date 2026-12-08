@@ -49,7 +49,9 @@ export default async function site(request, context={}) {
     await handleRequest(req,res);
     if (!status) return plain('Review application did not return a response.',500);
     return new Response(request.method==='HEAD'||[204,205,304].includes(status)?null:body,{status,headers});
-  } catch {
+  } catch (error) {
+    // Keep diagnostic details in the private function logs, never in the browser response.
+    console.error('[SAM review] Application failure:', error?.name, error?.code, error?.message);
     return plain('Review application could not start. Check the Netlify function logs.',500);
   }
 }
