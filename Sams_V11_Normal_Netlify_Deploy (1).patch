@@ -1,0 +1,196 @@
+diff --git a/README.md b/README.md
+index a433bd8..02be82d 100644
+--- a/README.md
++++ b/README.md
+@@ -36,3 +36,9 @@ The native widgets are real external services. Loading one does not establish a
+ `npm test` (41 tests). `python tests/text_rendered.py` (offline Chromium host checks on nine widths; public API contract fixture on desktop/mobile; Voice and booking host checks). `python tests/text_csp_browser.py` (offline CSP enforcement). Python browser checks require Playwright and Chromium, and are not required to run the site. These browser checks use actual local page markup with all external requests intercepted; no HighLevel UI, AI responses, microphone call or Google calendar content is fabricated or claimed verified. Results in `docs/v11-test-results.txt`, `docs/v11-rendered-log.txt`, `docs/v11-csp-log.txt`. Earlier screenshots and documentation are retained as historical reference, not current provider verification.
+ 
+ Read [TEXT-AI-PREVIEW.md](docs/TEXT-AI-PREVIEW.md) for setup, acceptance and troubleshooting. The prior Voice and Google integration guides still apply.
++
++## Standard Netlify internal review (deployment fix)
++
++On the separate review project only: add one secret environment variable `REVIEW_PASSWORD` (unique, at least 16 characters, all deploy contexts or Production, Functions scope or all scopes). Push this change to the connected GitHub branch; the ordinary deployment now serves the full website through a Netlify Function. No Preview Server or manual build command needed. Login username is `review`. The owner demo login uses the same review password unless a separate strong `OWNER_PASSWORD` is configured. Do not commit either secret. Missing password fails closed. The review website and API are password protected, though ordinary frontend CSS, JS and reference photos are CDN assets and directly accessible. The local Node server remains unchanged for `npm start`.
++
++The hosted owner workspace and enquiry records are synthetic and transient (serverless temporary storage, potentially reset or inconsistent across invocations/instances); this is not a hosted CRM or persistent appointment store. Never enter real information. Real Google and HighLevel widgets may create external records or usage if submitted; inspect only with authorized demo routing. Existing production website is untouched.
+diff --git a/netlify.toml b/netlify.toml
+index 01c49bd..41cfe2a 100644
+--- a/netlify.toml
++++ b/netlify.toml
+@@ -1,10 +1,22 @@
+-# Internal review only. The normal Netlify deployment contains no application.
++# Normal, password-protected internal review on the separate Netlify project.
+ [build]
+-  publish = "review-placeholder"
++  publish = "public"
+ 
+ [build.environment]
+   NODE_VERSION = "22"
+ 
++[functions]
++  directory = "netlify/functions"
++  node_bundler = "esbuild"
++  included_files = ["public/**"]
++
++[[headers]]
++  for = "/*"
++  [headers.values]
++    X-Robots-Tag = "noindex, nofollow, noarchive"
++    X-Content-Type-Options = "nosniff"
++    Referrer-Policy = "no-referrer"
++
+ [dev]
+   command = "npm start"
+   targetPort = 3000
+diff --git a/netlify/functions/site.mjs b/netlify/functions/site.mjs
+new file mode 100644
+index 0000000..1bc437a
+--- /dev/null
++++ b/netlify/functions/site.mjs
+@@ -0,0 +1,55 @@
++import { Readable } from 'node:stream';
++import { timingSafeEqual } from 'node:crypto';
++import { tmpdir } from 'node:os';
++import path from 'node:path';
++
++// A normal Netlify deployment, not a Preview Server. Static browser assets
++// are served by Netlify; all HTML and API routes require a review password.
++export const config = { path: ['/', '/*'], preferStatic: true };
++const safeHeaders = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'Permissions-Policy': 'microphone=(), camera=(), geolocation=()', 'X-Frame-Options': 'DENY' };
++const plain = (body, status, extra={}) => new Response(body, { status, headers: { ...safeHeaders, 'Content-Type':'text/plain; charset=utf-8', ...extra } });
++function equal(a,b) { const x=Buffer.from(a||''), y=Buffer.from(b||''); return x.length===y.length && timingSafeEqual(x,y); }
++let app;
++async function application(password) {
++  if (!app) {
++    process.env.SAM_NETLIFY_REVIEW='true';
++    process.env.MODE='demo';
++    process.env.BOOKING_PROVIDER='google';
++    process.env.GHL_TEXT_PREVIEW_ENABLED='true';
++    process.env.GHL_VOICE_PREVIEW_ENABLED='true';
++    process.env.SAM_LEGACY_TEXT_TESTS='false';
++    process.env.HOST='127.0.0.1';
++    process.env.PREVIEW_USER='review';
++    process.env.PREVIEW_PASSWORD=password;
++    // Optional separate owner password. Otherwise use the same strong review password.
++    if (!process.env.OWNER_PASSWORD || process.env.OWNER_PASSWORD.length<16 || process.env.OWNER_PASSWORD==='sams-review-demo') process.env.OWNER_PASSWORD=password;
++    process.env.DEMO_STORE_DIR=path.join(tmpdir(),'sam-netlify-review');
++    app=import('../../server.mjs');
++  }
++  return app;
++}
++export default async function site(request, context={}) {
++  const password=process.env.REVIEW_PASSWORD;
++  if (!password || password.length<16 || password==='sams-review-demo') return plain('Private SAM review is locked. Set REVIEW_PASSWORD (at least 16 characters) in Netlify and redeploy.',503);
++  const expected='Basic '+Buffer.from('review:'+password).toString('base64');
++  if (!equal(request.headers.get('authorization'),expected)) return plain('Private SAM review. Enter username review and the review password.',401,{'WWW-Authenticate':'Basic realm="SAM private review", charset="UTF-8"'});
++  try {
++    const url=new URL(request.url);
++    // Only the regular customer/owner/API routes are dispatched; no arbitrary file paths.
++    const req=request.body ? Readable.fromWeb(request.body) : Readable.from([]);
++    req.url=url.pathname+url.search;
++    req.method=request.method==='HEAD'?'GET':request.method;
++    req.headers=Object.fromEntries(request.headers);
++    req.headers.host=url.host;
++    req.headers['x-forwarded-proto']=url.protocol.slice(0,-1);
++    req.socket={remoteAddress:context.ip||'review'};
++    let status,headers,body;
++    const res={writeHead(code,values){status=code;headers=values;},end(value){body=value;}};
++    const {handleRequest}=await application(password);
++    await handleRequest(req,res);
++    if (!status) return plain('Review application did not return a response.',500);
++    return new Response(request.method==='HEAD'||[204,205,304].includes(status)?null:body,{status,headers});
++  } catch {
++    return plain('Review application could not start. Check the Netlify function logs.',500);
++  }
++}
+diff --git a/review-placeholder/robots.txt b/public/robots.txt
+similarity index 100%
+rename from review-placeholder/robots.txt
+rename to public/robots.txt
+diff --git a/review-placeholder/index.html b/review-placeholder/index.html
+deleted file mode 100644
+index 0fc2f42..0000000
+--- a/review-placeholder/index.html
++++ /dev/null
+@@ -1 +0,0 @@
+-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private review</title></head><body><main><h1>Private review</h1><p>This is a placeholder. The application is not published here.</p></main></body></html>
+diff --git a/server.mjs b/server.mjs
+index 67b2326..660ff80 100644
+--- a/server.mjs
++++ b/server.mjs
+@@ -1,7 +1,7 @@
+ import {textPreviewEnabled,textCsp} from './src/text-embed.mjs';
+ import {voicePreviewEnabled,voicePreviewActive,voiceHeaders} from './src/voice-embed.mjs';
+ import {bookingPreviewMode,resolveBooking,bookingCsp} from './src/booking-embed.mjs';
+-import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {randomBytes,timingSafeEqual} from 'node:crypto';import {fileURLToPath} from 'node:url';import {configuration,createIntegration} from './src/integration.mjs';import {render} from './src/pages.mjs';import {routes,services,answer} from './src/business.mjs';import {byId,samplePrice,exposure,addOn,specialty,types,bookingPolicy} from './public/catalog.mjs';
++import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {randomBytes,timingSafeEqual,createHmac} from 'node:crypto';import {fileURLToPath} from 'node:url';import {configuration,createIntegration} from './src/integration.mjs';import {render} from './src/pages.mjs';import {routes,services,answer} from './src/business.mjs';import {byId,samplePrice,exposure,addOn,specialty,types,bookingPolicy} from './public/catalog.mjs';
+ import {createAssistantProvider,safeContext,sampleTimes,dateOptions,localDay} from './src/assistant.mjs';import {createDraft,prepareDue,changeAppointment,sampleRecords} from './src/workflows.mjs';
+ import {canBook,availability,durationFor} from './src/scheduling.mjs';
+ if(process.env.MODE==='connected')throw Error('Connected mode disabled in this review build until business catalogue and integrations are approved.');
+@@ -12,9 +12,12 @@ if(process.env.NETLIFY_PREVIEW_SERVER==='true'){
+ }
+ 
+ const root=path.dirname(fileURLToPath(import.meta.url)),c={...configuration(),bookingProvider:bookingPreviewMode(),voicePreviewEnabled:voicePreviewEnabled(),textPreviewEnabled:textPreviewEnabled()},integration=createIntegration(c),assistant=createAssistantProvider({mode:c.mode}),local=process.env.DEMO_STORE_DIR?path.resolve(process.env.DEMO_STORE_DIR):path.join(root,'.local',c.bookingProvider==='google'?'google-preview':'legacy-demo'),file=path.join(local,'enquiries.json');fs.mkdirSync(local,{recursive:true,mode:0o700});const sessions=new Map(),attempts=new Map();
++const hostedReview=process.env.SAM_NETLIFY_REVIEW==='true';
++function signOwner(value){return createHmac('sha256',c.ownerPassword).update('sam-owner-v1:'+value).digest('hex');}
++function ownerSession(){const payload=Date.now().toString(16).padStart(12,'0')+randomBytes(32).toString('hex');return payload+signOwner(payload);}
+ function eq(a,b){const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&timingSafeEqual(x,y);}
+ function getRecords(){if(!fs.existsSync(file))return [];return JSON.parse(fs.readFileSync(file,'utf8'));}function saveRecords(data){const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(data,null,2),{mode:0o600});fs.renameSync(tmp,file);}
+-function authenticated(req){const id=(req.headers.cookie||'').match(/(?:^|;\s*)sam_owner=([a-f0-9]+)/)?.[1];const expiry=sessions.get(id);if(!expiry||expiry<Date.now()){sessions.delete(id);return false;}return true;}
++function authenticated(req){const id=(req.headers.cookie||'').match(/(?:^|;\s*)sam_owner=([a-f0-9]+)/)?.[1];if(hostedReview){if(!id||id.length!==140)return false;const payload=id.slice(0,76),created=parseInt(payload.slice(0,12),16);return Number.isFinite(created)&&created<=Date.now()&&Date.now()-created<8*3600e3&&eq(id.slice(76),signOwner(payload));}const expiry=sessions.get(id);if(!expiry||expiry<Date.now()){sessions.delete(id);return false;}return true;}
+ const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Permissions-Policy':c.mode==='demo'?'microphone=(), camera=(), geolocation=()':'camera=(), geolocation=()'};if(c.mode==='demo')headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+ function send(res,status,body,type='text/html; charset=utf-8',extra={}){res.writeHead(status,{...headers,'Content-Type':type,...extra});res.end(body);}const json=(res,status,obj)=>send(res,status,JSON.stringify(obj),'application/json; charset=utf-8');function redirect(res,to,extra={}){send(res,303,'','text/plain',{Location:to,...extra});}
+ async function read(req){let buf='',n=0;for await(const chunk of req){n+=chunk.length;if(n>450000)throw Error('Request too large');buf+=chunk;}return req.headers['content-type']?.includes('application/json')?JSON.parse(buf):Object.fromEntries(new URLSearchParams(buf));}
+@@ -31,10 +34,10 @@ function confirmDemo(r,records,requestKey){
+ function bookingResult(r){return {id:r.id,status:r.appointmentStatus,manageToken:r.manageToken,service:r.service,vehicle:r.vehicle,make:r.make,model:r.model,year:r.year,date:r.date,time:r.time,duration:r.duration||durationFor(r.service),addon:r.sampleAddon===true,sampleEstimate:r.sampleEstimate,sent:false,demo:true};}
+ function changeDemo(records,r,d){if(d.action==='reschedule'&&r.date===d.date&&r.time===d.time)return r;if(d.action==='approve'&&!canBook(records,r,r.id))throw Object.assign(Error('Service or time is not eligible for sample booking.'),{status:409});if(d.action==='reschedule'&&!canBook(records,{...r,date:d.date,time:d.time},r.id))throw Object.assign(Error('That sample time is unavailable.'),{status:409});changeAppointment(r,d.action,d);prepareDue([r]);saveRecords(records);return r;}
+ const staticFiles={'/text-preview.js':['text-preview.js','text/javascript'],'/text-preview.css':['text-preview.css','text/css'],'/voice-preview.js':['voice-preview.js','text/javascript'],'/voice-preview.css':['voice-preview.css','text/css'],'/google-booking.css':['google-booking.css','text/css'],'/booking.css':['booking.css','text/css'],'/signature.css':['signature.css','text/css'],'/studio.css':['studio.css','text/css'],'/style.css':['style.css','text/css'],'/redesign.css':['redesign.css','text/css'],'/catalog.mjs':['catalog.mjs','text/javascript'],'/app.js':['app.js','text/javascript'],'/favicon.svg':['favicon.svg','image/svg+xml']};
+-const server=http.createServer(async(req,res)=>{try{
++export async function handleRequest(req,res){try{
+ // Netlify checks HEAD / for preview readiness. No private content or cookies returned.
+ if(req.method==='HEAD'&&new URL(req.url,'http://localhost').pathname==='/')return send(res,200,'','text/plain');
+-if(c.previewUser&&c.previewPassword){const expected='Basic '+Buffer.from(c.previewUser+':'+c.previewPassword).toString('base64');if(!eq(req.headers.authorization,expected))return send(res,401,'Private review — authentication required.','text/plain',{'WWW-Authenticate':'Basic realm="Sams private review"'});}const u=new URL(req.url,'http://localhost'),p=u.pathname.replace(/\/$/,'')||'/';if(req.method==='GET'&&p==='/robots.txt')return send(res,200,'User-agent: *\nDisallow: /\n','text/plain');if(req.method==='GET'&&/^\/photos\/[a-z0-9-]+\.webp$/.test(p)){const f=path.join(root,'public',p.slice(1));return fs.existsSync(f)?send(res,200,fs.readFileSync(f),'image/webp'):send(res,404,'Not found','text/plain');}if(req.method==='GET'&&staticFiles[p]){const [f,t]=staticFiles[p];return send(res,200,fs.readFileSync(path.join(root,'public',f)),t+'; charset=utf-8');}if(req.method==='POST'&&!sameOrigin(req))return json(res,403,{error:'Origin check failed.'});if(c.bookingProvider==='google'&&['/api/availability','/api/bookings','/api/chat-booking','/api/manage-booking'].includes(p))return json(res,409,{error:'Local booking is disabled in this calendar preview. Open the embedded Google Calendar on /booking; do not submit appointments during inspection.'});if(req.method==='POST'&&p==='/demo/owner/login'){const key=req.socket.remoteAddress||'local';const a=attempts.get(key)||{count:0,until:Date.now()+15*60e3};if(a.until<Date.now()){a.count=0;a.until=Date.now()+15*60e3;}if(a.count>=8)return send(res,429,'Too many attempts. Try again later.','text/plain');const d=await read(req);if(!eq(d.password,c.ownerPassword)){a.count++;attempts.set(key,a);return send(res,401,'Incorrect owner password. <a href="/demo/owner">Try again</a>');}attempts.delete(key);const id=randomBytes(32).toString('hex');sessions.set(id,Date.now()+8*3600e3);return redirect(res,'/demo/owner',{'Set-Cookie':`sam_owner=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`});}if(req.method==='POST'&&p==='/demo/owner/logout'){const id=(req.headers.cookie||'').match(/(?:^|;\s*)sam_owner=([a-f0-9]+)/)?.[1];sessions.delete(id);return redirect(res,'/demo/owner',{'Set-Cookie':'sam_owner=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});}if(p.startsWith('/api/owner/')){if(c.mode!=='demo')return json(res,404,{error:'Owner demo unavailable in connected mode.'});if(!authenticated(req))return json(res,401,{error:'Owner authentication required.'});if(req.method==='GET'&&p==='/api/owner/enquiries'){const records=getRecords();if(prepareDue(records))saveRecords(records);return json(res,200,records.map(({manageToken,...record})=>record));}if(req.method==='POST'&&p==='/api/owner/seed'){const records=getRecords();const extra=sampleRecords().filter(r=>!records.some(x=>x.id===r.id));for(const r of extra){if(r.appointmentStatus==='approved'){const slot=availability(records,'krown',r.vehicle).find(d=>d.times.length);if(slot){r.date=slot.date;r.time=slot.times[0];r.workflows=[];createDraft(r,'confirmation',r.date+' '+r.time);}else r.appointmentStatus='requested';}records.push(r);}prepareDue(records);saveRecords(records);return json(res,200,{added:extra.length,sent:false});}if(req.method==='POST'&&p==='/api/owner/lifecycle'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id);if(!r)return json(res,404,{error:'Sample record not found.'});try{changeDemo(records,r,d);return json(res,200,{status:r.appointmentStatus,sent:false});}catch(e){return json(res,e.status||400,{error:e.message});}}if(req.method==='POST'&&p==='/api/owner/prepare-workflow'){const d=await read(req),records=getRecords();if(d.kind==='due'){const day=typeof d.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)?d.day:localDay();const changes=prepareDue(records,day);saveRecords(records);return json(res,200,{changes,sent:false});}const r=records.find(x=>x.id===d.id);if(!r||!r.marketingConsent||d.kind!=='seasonal')return json(res,400,{error:'Sample marketing consent is required.'});createDraft(r,'seasonal',localDay());saveRecords(records);return json(res,200,{sent:false});}if(req.method==='POST'&&p==='/api/owner/workflow'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id),w=r?.workflows?.find(x=>x.id===d.workflow);if(!w||w.status!=='draft')return json(res,409,{error:'Draft is no longer pending.'});if(d.action==='approve'&&d.approved!==true)return json(res,400,{error:'Explicit simulation approval is required.'});if(!['edit','approve','reject'].includes(d.action))return json(res,400,{error:'Invalid workflow action.'});if(['edit','approve'].includes(d.action)){const draft=text(d.draft,1000);if(!draft)return json(res,400,{error:'Draft cannot be blank.'});w.draft=draft;}if(d.action!=='edit'){w.status=d.action==='approve'?'simulated':'rejected';w.sent=false;w.decidedAt=new Date().toISOString();}saveRecords(records);return json(res,200,{status:w.status,sent:false});}if(req.method==='POST'&&['/api/owner/draft','/api/owner/reject'].includes(p)){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id);if(!r||r.status!=='new')return json(res,409,{error:'Request is not awaiting approval.'});if(p.endsWith('/draft')){if(!text(d.draft,1000))return json(res,400,{error:'Draft cannot be blank.'});r.draft=text(d.draft,1000);}else r.status='rejected';saveRecords(records);return json(res,200,{status:r.status,sent:false});}if(req.method==='POST'&&p==='/api/owner/approve'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id);if(!r||d.approved!==true)return json(res,400,{error:'Select a valid request and explicitly approve simulation.'});if(r.status!=='new')return json(res,409,{error:'Already simulated.'});if(d.draft!==undefined){if(!text(d.draft,1000))return json(res,400,{error:'Draft cannot be blank.'});r.draft=text(d.draft,1000);}r.status='simulated';r.approvedAt=new Date().toISOString();saveRecords(records);return json(res,200,{status:'simulated',sent:false});}}
++if(c.previewUser&&c.previewPassword){const expected='Basic '+Buffer.from(c.previewUser+':'+c.previewPassword).toString('base64');if(!eq(req.headers.authorization,expected))return send(res,401,'Private review — authentication required.','text/plain',{'WWW-Authenticate':'Basic realm="Sams private review"'});}const u=new URL(req.url,'http://localhost'),p=u.pathname.replace(/\/$/,'')||'/';if(req.method==='GET'&&p==='/robots.txt')return send(res,200,'User-agent: *\nDisallow: /\n','text/plain');if(req.method==='GET'&&/^\/photos\/[a-z0-9-]+\.webp$/.test(p)){const f=path.join(root,'public',p.slice(1));return fs.existsSync(f)?send(res,200,fs.readFileSync(f),'image/webp'):send(res,404,'Not found','text/plain');}if(req.method==='GET'&&staticFiles[p]){const [f,t]=staticFiles[p];return send(res,200,fs.readFileSync(path.join(root,'public',f)),t+'; charset=utf-8');}if(req.method==='POST'&&!sameOrigin(req))return json(res,403,{error:'Origin check failed.'});if(c.bookingProvider==='google'&&['/api/availability','/api/bookings','/api/chat-booking','/api/manage-booking'].includes(p))return json(res,409,{error:'Local booking is disabled in this calendar preview. Open the embedded Google Calendar on /booking; do not submit appointments during inspection.'});if(req.method==='POST'&&p==='/demo/owner/login'){const key=req.socket.remoteAddress||'local';const a=attempts.get(key)||{count:0,until:Date.now()+15*60e3};if(a.until<Date.now()){a.count=0;a.until=Date.now()+15*60e3;}if(a.count>=8)return send(res,429,'Too many attempts. Try again later.','text/plain');const d=await read(req);if(!eq(d.password,c.ownerPassword)){a.count++;attempts.set(key,a);return send(res,401,'Incorrect owner password. <a href="/demo/owner">Try again</a>');}attempts.delete(key);const id=hostedReview?ownerSession():randomBytes(32).toString('hex');if(!hostedReview)sessions.set(id,Date.now()+8*3600e3);return redirect(res,'/demo/owner',{'Set-Cookie':`sam_owner=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`});}if(req.method==='POST'&&p==='/demo/owner/logout'){const id=(req.headers.cookie||'').match(/(?:^|;\s*)sam_owner=([a-f0-9]+)/)?.[1];sessions.delete(id);return redirect(res,'/demo/owner',{'Set-Cookie':'sam_owner=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});}if(p.startsWith('/api/owner/')){if(c.mode!=='demo')return json(res,404,{error:'Owner demo unavailable in connected mode.'});if(!authenticated(req))return json(res,401,{error:'Owner authentication required.'});if(req.method==='GET'&&p==='/api/owner/enquiries'){const records=getRecords();if(prepareDue(records))saveRecords(records);return json(res,200,records.map(({manageToken,...record})=>record));}if(req.method==='POST'&&p==='/api/owner/seed'){const records=getRecords();const extra=sampleRecords().filter(r=>!records.some(x=>x.id===r.id));for(const r of extra){if(r.appointmentStatus==='approved'){const slot=availability(records,'krown',r.vehicle).find(d=>d.times.length);if(slot){r.date=slot.date;r.time=slot.times[0];r.workflows=[];createDraft(r,'confirmation',r.date+' '+r.time);}else r.appointmentStatus='requested';}records.push(r);}prepareDue(records);saveRecords(records);return json(res,200,{added:extra.length,sent:false});}if(req.method==='POST'&&p==='/api/owner/lifecycle'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id);if(!r)return json(res,404,{error:'Sample record not found.'});try{changeDemo(records,r,d);return json(res,200,{status:r.appointmentStatus,sent:false});}catch(e){return json(res,e.status||400,{error:e.message});}}if(req.method==='POST'&&p==='/api/owner/prepare-workflow'){const d=await read(req),records=getRecords();if(d.kind==='due'){const day=typeof d.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)?d.day:localDay();const changes=prepareDue(records,day);saveRecords(records);return json(res,200,{changes,sent:false});}const r=records.find(x=>x.id===d.id);if(!r||!r.marketingConsent||d.kind!=='seasonal')return json(res,400,{error:'Sample marketing consent is required.'});createDraft(r,'seasonal',localDay());saveRecords(records);return json(res,200,{sent:false});}if(req.method==='POST'&&p==='/api/owner/workflow'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id),w=r?.workflows?.find(x=>x.id===d.workflow);if(!w||w.status!=='draft')return json(res,409,{error:'Draft is no longer pending.'});if(d.action==='approve'&&d.approved!==true)return json(res,400,{error:'Explicit simulation approval is required.'});if(!['edit','approve','reject'].includes(d.action))return json(res,400,{error:'Invalid workflow action.'});if(['edit','approve'].includes(d.action)){const draft=text(d.draft,1000);if(!draft)return json(res,400,{error:'Draft cannot be blank.'});w.draft=draft;}if(d.action!=='edit'){w.status=d.action==='approve'?'simulated':'rejected';w.sent=false;w.decidedAt=new Date().toISOString();}saveRecords(records);return json(res,200,{status:w.status,sent:false});}if(req.method==='POST'&&['/api/owner/draft','/api/owner/reject'].includes(p)){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id);if(!r||r.status!=='new')return json(res,409,{error:'Request is not awaiting approval.'});if(p.endsWith('/draft')){if(!text(d.draft,1000))return json(res,400,{error:'Draft cannot be blank.'});r.draft=text(d.draft,1000);}else r.status='rejected';saveRecords(records);return json(res,200,{status:r.status,sent:false});}if(req.method==='POST'&&p==='/api/owner/approve'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id);if(!r||d.approved!==true)return json(res,400,{error:'Select a valid request and explicitly approve simulation.'});if(r.status!=='new')return json(res,409,{error:'Already simulated.'});if(d.draft!==undefined){if(!text(d.draft,1000))return json(res,400,{error:'Draft cannot be blank.'});r.draft=text(d.draft,1000);}r.status='simulated';r.approvedAt=new Date().toISOString();saveRecords(records);return json(res,200,{status:'simulated',sent:false});}}
+ if(req.method==='GET'&&p==='/api/availability'){const service=u.searchParams.get('service'),vehicle=u.searchParams.get('vehicle');if(!bookingPolicy(service).demoInstant||!types.includes(vehicle))return json(res,400,{error:'Custom quote required.'});return json(res,200,{demo:true,timezone:'America/Moncton',duration:durationFor(service),days:availability(getRecords(),service,vehicle)});}
+ if(req.method==='POST'&&p==='/api/manage-booking'){const d=await read(req),records=getRecords(),r=records.find(x=>x.id===d.id&&x.autoConfirmed&&eq(x.manageToken,d.token));if(!r)return json(res,404,{error:'Demo booking not found.'});if(d.action==='view')return json(res,200,{...bookingResult(r),days:availability(records,r.service,r.vehicle,r.id)});if(!['reschedule','cancel'].includes(d.action)||r.appointmentStatus!=='confirmed')return json(res,400,{error:'This appointment cannot be changed.'});try{return json(res,200,bookingResult(changeDemo(records,r,d)));}catch(e){return json(res,e.status||400,{error:e.message});}}
+ if(['/api/answer','/api/chat-booking'].includes(p)&&!(c.bookingProvider==='legacy-demo'&&process.env.SAM_LEGACY_TEXT_TESTS==='true'))return json(res,410,{error:'Local simulated chat has been retired. Use the official SAM text widget.'});if(req.method==='POST'&&p==='/api/answer'){const d=await read(req);if(typeof d.question!=='string'||!d.question.trim()||d.question.length>400)return json(res,400,{error:'Enter a question of up to 400 characters.'});const result=await assistant.respond(d.question,d.context||{});const ctx=result.context;if(ctx?.phase==='time'&&ctx.date&&result.card?.kind==='choices'){const days=availability(getRecords(),ctx.service,ctx.vehicle);const day=days.find(x=>x.date===ctx.date);result.card.choices=result.card.choices.filter(([,time])=>day?.times.includes(time));if(!result.card.choices.length){ctx.phase='date';delete ctx.date;delete ctx.time;result.answer='No sample times remain in that selection. Choose another date.';result.card={kind:'choices',title:'Other sample dates',choices:days.filter(d=>d.times.length).slice(0,4).map(d=>[d.date,d.date])};}}return json(res,200,result);}if(req.method==='POST'&&p==='/api/chat-booking'){if(c.mode!=='demo')return json(res,403,{error:'Demo only.'});const d=await read(req),ctx=safeContext(d.context);if(d.consent!==true||ctx.phase!=='review'||!ctx.requestKey||!dateOptions().includes(ctx.date))return json(res,400,{error:'Review and explicitly confirm the synthetic request first.'});const records=getRecords();const old=records.find(r=>r.requestKey===ctx.requestKey);if(old){if(old.email!==ctx.email||old.phone!==ctx.phone||old.date!==ctx.date||old.time!==ctx.time)return json(res,409,{error:'Booking key already used.'});return json(res,200,bookingResult(old));}try{const r=validate({...ctx,addon:ctx.addon==='1',consent:true,marketingConsent:false,annualConsent:false,source:'SAM AI chat',notes:('Synthetic conversational appointment request. '+(ctx.notes||'')).slice(0,500),attachment:d.attachment,samplePhotoConsent:d.samplePhotoConsent===true});r.requestKey=ctx.requestKey;r.conversationSummary='SAM AI: '+r.service+' · '+r.year+' '+r.make+' '+r.model+' · preferred '+r.date+' '+r.time;r.events.push({at:r.createdAt,event:'SAM AI prepared appointment request'});return json(res,201,bookingResult(confirmDemo(r,records,ctx.requestKey)));}catch(e){return json(res,e.status||400,{error:e.message});}}if(req.method==='POST'&&['/api/enquiries','/api/bookings'].includes(p)){let r,d;try{d=await read(req);r=validate(d);}catch(e){return json(res,400,{error:e.message});}if(c.mode==='demo'){const records=getRecords();if(p==='/api/bookings'&&!r.date)return json(res,400,{error:'Choose an eligible appointment.'});if(r.date){if(c.bookingProvider==='google')return json(res,409,{error:'Local appointment creation is disabled. Use the embedded Google Calendar; do not submit during preview.'});try{const key=text(d.requestKey,80);const old=key&&records.find(x=>x.requestKey===key&&x.autoConfirmed);if(old){if(old.email!==r.email||old.phone!==r.phone||old.service!==r.service||old.vehicle!==r.vehicle||old.date!==r.date||old.time!==r.time)return json(res,409,{error:'Booking key already used.'});return json(res,200,bookingResult(old));}return json(res,201,bookingResult(confirmDemo(r,records,key)));}catch(e){return json(res,e.status||400,{error:e.message});}}records.unshift(r);saveRecords(records);return json(res,201,{id:r.id,status:'local request saved',sent:false});}try{return json(res,201,await integration.submit(r));}catch(e){return json(res,502,{error:e.message});}}if(p==='/api/webhooks/highlevel')return json(res,503,{error:'Webhook processing disabled; signature and event mapping require approval.'});if(p.startsWith('/api/'))return json(res,404,{error:'Endpoint not found.'});if(req.method!=='GET')return send(res,405,'Method not allowed','text/plain');const redirects={'/sam-assist':'/sam-ai','/sam-vision':'/sam-ai','/sam-care':'/sam-ai','/sam-transform':'/gallery','/services/detailing':'/detailing','/services/krown':'/krown'};if(redirects[p])return redirect(res,redirects[p]);if(p==='/booking'&&c.bookingProvider==='google'){
+@@ -51,5 +54,5 @@ if(['/api/answer','/api/chat-booking'].includes(p)&&!(c.bookingProvider==='legac
+  const active=voicePreviewActive(p,u.searchParams,c.voicePreviewEnabled);
+  const textActive=!voiceMode&&c.textPreviewEnabled;
+  return send(res,200,render(p,{...c,voiceMode,voiceActive:active,textActive},authenticated(req)),'text/html; charset=utf-8',active?voiceHeaders(headers['Content-Security-Policy']):textActive?{'Content-Security-Policy':textCsp(headers['Content-Security-Policy'])}:{});
+- }const known=routes.includes(p),textActive=known&&p!=='/demo/owner'&&c.textPreviewEnabled;return send(res,known?200:404,render(p,{...c,textActive},authenticated(req)),'text/html; charset=utf-8',textActive?{'Content-Security-Policy':textCsp(headers['Content-Security-Policy'])}:{});}catch(e){return json(res,500,{error:'Review server error. Check configuration and try again.'});}});
+-server.listen(c.port,c.host,()=>console.log(`Sam's ${c.mode} review running at http://${c.host}:${c.port} (owner: /demo/owner)`));
++ }const known=routes.includes(p),textActive=known&&p!=='/demo/owner'&&c.textPreviewEnabled;return send(res,known?200:404,render(p,{...c,textActive},authenticated(req)),'text/html; charset=utf-8',textActive?{'Content-Security-Policy':textCsp(headers['Content-Security-Policy'])}:{});}catch(e){return json(res,500,{error:'Review server error. Check configuration and try again.'});}}
++if(!hostedReview){const server=http.createServer(handleRequest);server.listen(c.port,c.host,()=>console.log(`Sam's ${c.mode} review running at http://${c.host}:${c.port} (owner: /demo/owner)`));}
+diff --git a/tests/netlify-review.test.mjs b/tests/netlify-review.test.mjs
+new file mode 100644
+index 0000000..675a3b9
+--- /dev/null
++++ b/tests/netlify-review.test.mjs
+@@ -0,0 +1,27 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import site, {config} from '../netlify/functions/site.mjs';
++import {routes} from '../src/business.mjs';
++const base='https://sam-review.example.test';
++const secret='example-long-review-password-for-test';
++const auth='Basic '+Buffer.from('review:'+secret).toString('base64');
++const call=(url,opts={})=>site(new Request(base+url,{...opts,headers:{authorization:auth,...opts.headers}}),{ip:'192.0.2.10'});
++test('ordinary Netlify function: closed by default, authenticated pages and route-specific CSP',async()=>{
++ delete process.env.REVIEW_PASSWORD;
++ assert.equal((await call('/')).status,503);
++ process.env.REVIEW_PASSWORD=secret;
++ assert.equal((await call('/',{headers:{authorization:'wrong'}})).status,401);
++ assert.equal((await call('/api/owner/enquiries',{headers:{authorization:'wrong'}})).status,401);
++ assert.equal(config.preferStatic,true);
++ for(const path of routes){const r=await call(path);assert.equal(r.status,200,path);assert.match(await r.text(),/<!doctype html>/i,path);assert.match(r.headers.get('x-robots-tag'),/noindex/);}
++ const home=await call('/');assert.match(await home.text(),/6b13108cdf6f590bd0c9ddab/);
++ const voice=await call('/sam-ai?mode=voice');const voiceHtml=await voice.text();assert.match(voiceHtml,/6b12fd4845b782e2193241d9/);assert.doesNotMatch(voiceHtml,/6b13108cdf6f590bd0c9ddab/);assert.match(voice.headers.get('permissions-policy'),/microphone=\(self/);assert.match(voice.headers.get('content-security-policy'),/fonts.bunny.net/);
++ const booking=await call('/booking');assert.match(await booking.text(),/https:\/\/calendar.google.com\/calendar\/appointments/);assert.match(booking.headers.get('content-security-policy'),/frame-src https:\/\/calendar.google.com/);
++ assert.equal((await call('/api/answer')).status,410);assert.equal((await call('/api/bookings')).status,409);
++ assert.equal((await call('/api/owner/enquiries')).status,401);
++ assert.equal((await call('/demo/owner/login',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',origin:'https://unrelated.example.test'},body:'password='+secret})).status,403);
++ const login=await call('/demo/owner/login',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',origin:base},body:'password='+secret});assert.equal(login.status,303);assert.match(login.headers.get('set-cookie'),/HttpOnly; SameSite=Strict; Path=\/; Max-Age=28800; Secure/);
++ const cookie=login.headers.get('set-cookie').split(';')[0];assert.equal((await call('/api/owner/enquiries',{headers:{cookie}})).status,200);
++ assert.equal((await call('/api/owner/enquiries',{headers:{cookie:cookie.slice(0,-1)+(cookie.endsWith('a')?'b':'a')}})).status,401);
++ const head=await call('/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
++});

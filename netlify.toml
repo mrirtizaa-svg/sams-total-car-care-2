@@ -1,9 +1,21 @@
-# Internal review only. The normal Netlify deployment contains no application.
+# Normal, password-protected internal review on the separate Netlify project.
 [build]
-  publish = "review-placeholder"
+  publish = "public"
 
 [build.environment]
   NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["public/**"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
 
 [dev]
   command = "npm start"
